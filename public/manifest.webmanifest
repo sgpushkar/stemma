@@ -1,0 +1,16 @@
+{
+  "name": "Stemma — Git for Ideas",
+  "short_name": "Stemma",
+  "description": "Local-first, event-sourced research canvas with self-healing CPU reproduction and human-on-the-leash agent gateway.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F5F1",
+  "theme_color": "#18181B",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181B'/%3E%3Ccircle cx='20' cy='18' r='6' fill='%23FFFFFF'/%3E%3Ccircle cx='20' cy='46' r='6' fill='%23FFFFFF'/%3E%3Ccircle cx='46' cy='26' r='6' fill='%23818CF8'/%3E%3Cpath d='M20 24V40' stroke='%23FFFFFF' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M20 40C20 31 40 33 46 32' stroke='%23818CF8' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "64x64",
+      "type": "image/svg+xml"
+    }
+  ]
+}

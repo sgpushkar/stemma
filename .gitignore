@@ -1,0 +1,25 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local runtime state, SQLite WAL files & vault secrets
+data/
+*.db
+*.db-wal
+*.db-shm
+.vault_key
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db

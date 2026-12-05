@@ -1,0 +1,25 @@
+[project]
+name = "stemma"
+version = "0.2.0"
+description = "Git for ideas, a guild of agents that evolves with every task, and a researcher who always holds the leash."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110.0",
+  "uvicorn>=0.29.0",
+  "pydantic>=2.6.0",
+  "PyMuPDF>=1.24.0",
+  "beautifulsoup4>=4.12.0",
+  "pandas>=2.2.0",
+  "numpy>=1.26.0",
+  "torch>=2.0.0",
+  "psutil>=5.9.0",
+  "httpx>=0.27.0",
+  "reportlab>=4.0.0",
+  "mcp>=1.0.0",
+  "python-multipart>=0.0.9",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

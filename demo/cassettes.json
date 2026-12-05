@@ -1,0 +1,22 @@
+{
+  "summarize_flash": {
+    "output": "Tiles Q/K/V matrices inside GPU SRAM to avoid materializing the N×N attention matrix in HBM, yielding IO-aware exact attention with O(N) extra memory.",
+    "confidence": 0.93
+  },
+  "debug_cuda": {
+    "output": "Detected GPU device assumption (torch.cuda) on CPU-only sandbox. Patch device resolution to torch.device(\"cpu\") and lower micro-batch size from 32 -> 8.",
+    "confidence": 0.91
+  },
+  "explain_lr_diff": {
+    "output": "Changing peak learning rate shifts early optimization speed vs gradient norm variance; 1-at-a-time warmup ablation isolates schedule sensitivity.",
+    "confidence": 0.87
+  },
+  "cluster_label_leiden": {
+    "output": "IO-Aware & Tiled Attention | Sparse & Ring Context | Benchmarks & Datasets | Reproductions & Fixes",
+    "confidence": 0.92
+  },
+  "critic_verify_citations": {
+    "output": "Verified arXiv identifiers against local metadata cache; flagged L1 CPU run as scaled result rather than full GPU reproduction.",
+    "confidence": 0.95
+  }
+}

@@ -70,6 +70,22 @@ export interface BackendWhatIfResponse {
   ablated: Record<string, unknown>;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').trim().replace(/\/+$/, '');
+
+function apiUrl(path: string): string {
+  return API_BASE ? `${API_BASE}${path}` : path;
+}
+
+function wsUrl(path: string): string {
+  if (API_BASE) {
+    const parsed = new URL(API_BASE);
+    const proto = parsed.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${proto}//${parsed.host}${path}`;
+  }
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${window.location.host}${path}`;
+}
+
 async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 4500): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -79,6 +95,10 @@ async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 4500): 
       const txt = await res.text();
       throw new Error(txt || `HTTP ${res.status}`);
     }
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      throw new Error(`Expected JSON response, got ${contentType || 'unknown'}`);
+    }
     return (await res.json()) as T;
   } finally {
     window.clearTimeout(timer);
@@ -87,7 +107,7 @@ async function fetchJson<T>(url: string, init?: RequestInit, timeoutMs = 4500): 
 
 export async function checkBackendHealth(): Promise<BackendHealth | null> {
   try {
-    const h = await fetchJson<BackendHealth>('/api/health', undefined, 1100);
+    const h = await fetchJson<BackendHealth>(apiUrl('/api/health'), undefined, 1100);
     return h?.ok ? h : null;
   } catch {
     return null;
@@ -101,7 +121,7 @@ export async function syncBackendLedger(
 ): Promise<{ workspaces: WorkspaceMeta[]; events: LedgerEvent[] } | null> {
   try {
     return await fetchJson<{ workspaces: WorkspaceMeta[]; events: LedgerEvent[] }>(
-      '/api/ws/sync',
+      apiUrl('/api/ws/sync'),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -116,7 +136,7 @@ export async function syncBackendLedger(
 
 export async function upsertBackendWorkspace(ws: WorkspaceMeta): Promise<void> {
   try {
-    await fetchJson('/api/ws', {
+    await fetchJson(apiUrl('/api/ws'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ws),
@@ -128,7 +148,7 @@ export async function upsertBackendWorkspace(ws: WorkspaceMeta): Promise<void> {
 
 export async function appendBackendEvent(wsId: string, ev: LedgerEvent): Promise<void> {
   try {
-    await fetchJson(`/api/ws/${encodeURIComponent(wsId)}/events`, {
+    await fetchJson(apiUrl(`/api/ws/${encodeURIComponent(wsId)}/events`), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ev),
@@ -159,7 +179,7 @@ export async function ingestFileBackend(
     const fd = new FormData();
     fd.append('file', file);
     return await fetchJson(
-      `/api/ws/${encodeURIComponent(wsId)}/ingest/file`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/ingest/file`),
       { method: 'POST', body: fd },
       12000
     );
@@ -185,7 +205,7 @@ export async function ingestUrlBackend(
 } | null> {
   try {
     return await fetchJson(
-      `/api/ws/${encodeURIComponent(wsId)}/ingest/url`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/ingest/url`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -205,7 +225,7 @@ export async function runExperimentBackend(
 ): Promise<BackendExperimentResponse | null> {
   try {
     return await fetchJson<BackendExperimentResponse>(
-      `/api/ws/${encodeURIComponent(wsId)}/experiments/run`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/experiments/run`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -225,7 +245,7 @@ export async function resumeExperimentBackend(
 ): Promise<{ attempt2: BackendSandboxAttempt | null; effectiveFidelity: string } | null> {
   try {
     return await fetchJson(
-      `/api/ws/${encodeURIComponent(wsId)}/experiments/resume`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/experiments/resume`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -244,7 +264,7 @@ export async function runWhatIfBackend(
 ): Promise<BackendWhatIfResponse | null> {
   try {
     return await fetchJson<BackendWhatIfResponse>(
-      `/api/ws/${encodeURIComponent(wsId)}/experiments/what-if`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/experiments/what-if`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -271,7 +291,7 @@ export async function decideIntentBackend(
 ): Promise<boolean> {
   try {
     await fetchJson(
-      `/api/ws/${encodeURIComponent(wsId)}/intents/${encodeURIComponent(intentId)}/decide?branch=${encodeURIComponent(branch)}`,
+      apiUrl(`/api/ws/${encodeURIComponent(wsId)}/intents/${encodeURIComponent(intentId)}/decide?branch=${encodeURIComponent(branch)}`),
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -291,7 +311,7 @@ export async function syncLLMConfigBackend(cfg: {
   ollamaCircuitOpen?: boolean;
 }): Promise<void> {
   try {
-    await fetchJson('/api/llm/config', {
+    await fetchJson(apiUrl('/api/llm/config'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(cfg),
@@ -308,8 +328,7 @@ export function connectWorkspaceStream(
   if (typeof window === 'undefined' || typeof WebSocket === 'undefined') {
     return () => undefined;
   }
-  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const url = `${proto}//${window.location.host}/api/ws/${encodeURIComponent(wsId)}/stream`;
+  const url = wsUrl(`/api/ws/${encodeURIComponent(wsId)}/stream`);
   let socket: WebSocket | null = null;
   let closed = false;
 

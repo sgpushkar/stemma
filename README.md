@@ -59,6 +59,17 @@ This builds the UI (if needed) and starts everything locally at:
 
 ---
 
+## Deploy to Vercel
+
+Stemma's full visual workspace (step-by-step walkthrough, graph/topic/list views, ghost links, Fix Library self-healing demo, timeline scrubbing, exports, and cross-tab `/?phone=1` approvals) works directly as a static Vite app on Vercel with zero configuration:
+
+1. Push this repo to GitHub (`git push -u origin main`).
+2. In Vercel, click **Add New → Project** and import `sgpushkar/stemma`.
+3. Leave all settings at default — [`vercel.json`](vercel.json) and [`.vercelignore`](.vercelignore) automatically build the Vite frontend (`npm run build` → `dist/`) and ignore the Python/PyTorch backend files.
+4. *(Optional)* If you host the FastAPI backend separately (e.g. on Railway, Render, or Fly.io), add the environment variable `VITE_API_BASE_URL=https://your-backend-url` in Vercel Project Settings to enable SQLite + real PyTorch CPU sandbox execution from the hosted UI.
+
+---
+
 ## Development Setup (Optional)
 
 If you want hot-reloading while editing the React UI:

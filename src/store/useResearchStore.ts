@@ -188,6 +188,7 @@ export interface ResearchStore {
   backendHealth: BackendHealth | null;
   initBackendSync: () => Promise<void>;
   receiveRemoteEvent: (ev: LedgerEvent) => void;
+  reloadFromStorage: () => void;
 
   // Live feedback & async pipelines
   toasts: ToastMessage[];
@@ -487,6 +488,53 @@ export const useResearchStore = create<ResearchStore>((set, get) => ({
           'success'
         );
       }
+    }
+  },
+
+  reloadFromStorage: () => {
+    try {
+      const rawEv = localStorage.getItem(STORAGE_KEY_EVENTS);
+      if (!rawEv) return;
+      const parsed = JSON.parse(rawEv) as LedgerEvent[];
+      if (!Array.isArray(parsed) || parsed.length === 0) return;
+      const rawWs = localStorage.getItem(STORAGE_KEY_WS);
+      const parsedWs = rawWs ? (JSON.parse(rawWs) as WorkspaceMeta[]) : null;
+      const st = get();
+      const prevLen = st.events.length;
+      const nextWs = parsedWs && parsedWs.length > 0 ? parsedWs : st.workspaces;
+      const nextProjected = recompute(parsed, st.activeWs, st.activeBranch, st.replaySeq);
+      set({
+        workspaces: nextWs,
+        events: parsed,
+        projected: nextProjected,
+      });
+      if (parsed.length > prevLen) {
+        for (const ev of parsed.slice(prevLen)) {
+          if (ev.type === 'IntentApproved' && ev.ws === st.activeWs) {
+            const p = ev.payload as { intentId?: string; via?: string };
+            const intent = p.intentId ? nextProjected.intents[p.intentId] : undefined;
+            if (intent && intent.commandType === 'ResumeHealedRun') {
+              const failSpec = INJECTED_FAILURES.find((f) => f.id === String(intent.commandPayload?.failureId));
+              const failNodeId = String(intent.commandPayload?.failNodeId ?? '');
+              const fidelity = (intent.commandPayload?.fidelity as FidelityLevel) ?? 'L1';
+              if (failSpec) {
+                completeSelfHealAfterFix(
+                  get,
+                  set,
+                  failSpec,
+                  failNodeId,
+                  fidelity,
+                  ev.seq,
+                  intent.id,
+                  p.via ?? 'phone'
+                );
+              }
+            }
+          }
+        }
+      }
+    } catch {
+      // ignore invalid storage payload
     }
   },
 

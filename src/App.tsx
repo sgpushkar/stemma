@@ -25,6 +25,7 @@ export function App() {
   const backendOnline = useResearchStore((s) => s.backendOnline);
   const initBackendSync = useResearchStore((s) => s.initBackendSync);
   const receiveRemoteEvent = useResearchStore((s) => s.receiveRemoteEvent);
+  const reloadFromStorage = useResearchStore((s) => s.reloadFromStorage);
 
   const isPhoneRoute =
     typeof window !== 'undefined' &&
@@ -40,6 +41,17 @@ export function App() {
     if (!backendOnline) return;
     return connectWorkspaceStream(activeWs, receiveRemoteEvent);
   }, [backendOnline, activeWs, receiveRemoteEvent]);
+
+  // Cross-tab browser storage sync for standalone/Vercel mode (e.g., /?phone=1 tab)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'researchgraph_ledger_events_v1' || e.key === 'researchgraph_workspaces_v1') {
+        reloadFromStorage();
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [reloadFromStorage]);
 
   // Responsive rail collapse on smaller viewports at first load
   useEffect(() => {

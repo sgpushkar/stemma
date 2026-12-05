@@ -165,17 +165,17 @@ export const PhoneApprovalModal: React.FC = () => {
                 PWA Push ({pending.length})
               </button>
             </div>
-            {backendOnline && (
-              <a
-                href={`/?phone=1&ws=${encodeURIComponent(activeWs)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="block text-center py-1 px-2 rounded-md bg-indigo-50 border border-indigo-200 text-[10px] font-mono text-[#3B4EE8] hover:bg-indigo-100 truncate"
-                title="Open real mobile approval view in another tab or phone on same LAN"
-              >
-                Open Live Phone Tab ↗ ({backendHealth?.lanIp ?? 'localhost'}:8000/?phone=1)
-              </a>
-            )}
+            <a
+              href={`/?phone=1&ws=${encodeURIComponent(activeWs)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="block text-center py-1 px-2 rounded-md bg-indigo-50 border border-indigo-200 text-[10px] font-mono text-[#3B4EE8] hover:bg-indigo-100 truncate"
+              title="Open real mobile approval view in another tab (syncs live via WebSocket or browser storage)"
+            >
+              Open Live Phone Tab ↗ (
+              {backendOnline ? `${backendHealth?.lanIp ?? 'localhost'}:8000` : typeof window !== 'undefined' ? window.location.host : 'phone'}
+              /?phone=1)
+            </a>
           </div>
 
           {/* Screen body */}

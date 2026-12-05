@@ -1,23 +1,22 @@
-# Python backend, ML deps, local SQLite data, and test suites (Vercel deploys the Vite static frontend)
-apps/
-core/
-exec/
-gateway/
-ingest/
-integrations/
-llm/
-tests/
-data/
-demo/*.py
-demo/cassettes.json
-*.py
-pyproject.toml
-.pytest_cache/
-__pycache__/
+# Python backend, ML deps, local SQLite data, and test suites
+# Root-anchored with leading '/' so src/core/* and src/demo/* are NOT ignored
+/apps/
+/core/
+/exec/
+/gateway/
+/ingest/
+/integrations/
+/llm/
+/tests/
+/data/
+/demo/*.py
+/demo/cassettes.json
+/*.py
+/pyproject.toml
+/.pytest_cache/
+**/__pycache__/
 *.db
 *.db-wal
 *.db-shm
-.vault_key
-.env*
-!package.json
-!package-lock.json
+/.vault_key
+/.env*
